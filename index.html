@@ -2,17 +2,23 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin">
+    <script>
+        // 기존 결과 링크는 외부 스크립트가 실행되기 전에 주소에서 지운다.
+        const incoming = new URLSearchParams(location.hash.startsWith('#calc=') ? location.hash.slice(6) : location.search);
+        if (incoming.has('price') || location.hash.startsWith('#calc=')) history.replaceState(null, '', location.pathname);
+    </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-T9QNZ3LHS9"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-T9QNZ3LHS9');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>신혼희망타운 모기지 계산기 | 수익공유형 정산표 & 월 납입금</title>
-    <meta name="description" content="신혼희망타운 수익공유형 모기지 전용 계산기입니다. 일반 주담대와 이자 및 최종 수익을 비교하고, LH 환수금을 자동으로 계산해보세요.">
+    <meta name="description" content="가입 조건에 따라 수익공유형 모기지와 일반 주담대의 손익분기점, 대출 비율별 자기자금과 월 상환액, 예상 정산금을 비교하세요.">
     <link rel="canonical" href="https://신희타계산기.kr/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="신희타 계산기">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:title" content="신혼희망타운 모기지 계산기 | 수익공유형 정산표 & 월 납입금">
-    <meta property="og:description" content="신혼희망타운 수익공유형 모기지 전용 계산기입니다. 일반 주담대와 이자 및 최종 수익을 비교하고, LH 환수금을 자동으로 계산해보세요.">
+    <meta property="og:description" content="가입 조건에 따라 수익공유형 모기지와 일반 주담대의 손익분기점, 대출 비율별 자기자금과 월 상환액, 예상 정산금을 비교하세요.">
     <meta property="og:url" content="https://신희타계산기.kr/">
     <meta property="og:image" content="https://xn--989a00a691b76bpv1a1ej.kr/og-image.jpg">
     <meta property="og:image:width" content="1200">
@@ -29,7 +35,7 @@
     <link rel="stylesheet" href="style.css">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7715950782331375" crossorigin="anonymous"></script>
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://신희타계산기.kr/#website","name":"신희타 계산기","alternateName":"신혼희망타운 모기지 계산기","url":"https://신희타계산기.kr/","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"신희타 계산기","url":"https://신희타계산기.kr/"}},{"@type":"WebApplication","name":"신혼희망타운 수익공유형 모기지 계산기","url":"https://신희타계산기.kr/","applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ko-KR","description":"신혼희망타운 수익공유형 모기지 전용 계산기입니다. 일반 주담대와 이자 및 최종 수익을 비교하고, LH 환수금을 자동으로 계산해보세요.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}]}
+    {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://신희타계산기.kr/#website","name":"신희타 계산기","alternateName":"신혼희망타운 모기지 계산기","url":"https://신희타계산기.kr/","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"신희타 계산기","url":"https://신희타계산기.kr/"}},{"@type":"WebApplication","name":"신혼희망타운 수익공유형 모기지 계산기","url":"https://신희타계산기.kr/","applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ko-KR","description":"가입 조건에 따라 수익공유형 모기지와 일반 주담대의 손익분기점, 대출 비율별 자기자금과 월 상환액, 예상 정산금을 비교하세요.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}]}
     </script>
 </head>
 <body>
@@ -56,25 +62,40 @@
 
 <header class="main-header">
     <h1>신혼희망타운 모기지 계산기</h1>
-    <p>수익공유 정산금과 일반 대출 이자 비교 분석</p>
+    <p>대출 비율별 부담과 두 대출의 손익분기점을 비교해 보세요.</p>
 </header>
 
 <div class="page-container calc-container">
-    <form id="calcForm" onsubmit="return false;">
+    <div class="try-example">
+        <div><strong>4억 5천만 원에 분양받고 10년 뒤 판다면?</strong>
+        <span>자녀 1명 · 대출 60% · 예상 매도가 6억 원</span></div>
+        <a href="?case=home">예시로 계산 <span aria-hidden="true">↗</span></a>
+    </div>
+    <noscript>계산 기능은 자바스크립트가 필요합니다. <a href="settlement-examples.html">정산금 계산 예시 보기</a></noscript>
+    <form id="calcForm" novalidate>
+        <fieldset class="join-type">
+            <legend>모집공고에 적힌 모기지 가입 조건은 무엇인가요?</legend>
+            <div class="segment">
+                <input type="radio" id="choice" name="join" value="choice"><label for="choice">선택가입</label>
+                <input type="radio" id="required" name="join" value="required"><label for="required">의무가입</label>
+                <input type="radio" id="unknown" name="join" value="unknown" checked><label for="unknown">잘 모르겠어요</label>
+            </div>
+            <p id="joinHelp" class="calc-note" aria-live="polite">단지 공고에서 ‘의무가입’과 주택형별 예외를 확인하세요. 지금은 두 분석을 모두 볼 수 있어요.</p>
+        </fieldset>
         <div class="step-section">
-            <span class="step-badge">STEP 1</span>
+            <span class="step-badge">01 &nbsp; 주택 정보</span>
             <div class="mb-3">
-                <label class="form-label" for="purchasePrice">분양가 (입주금)</label>
+                <label class="form-label" for="purchasePrice">분양가</label>
                 <div class="input-group">
-                    <input type="text" class="form-control text-end fw-bold" id="purchasePrice" placeholder="예: 45,000" onkeyup="inputNumberFormat(this)" required inputmode="numeric">
+                    <input type="text" class="form-control text-end fw-bold" id="purchasePrice" placeholder="예: 45,000" required inputmode="numeric">
                     <span class="input-group-text">만원</span>
                 </div>
                 <div id="text-purchasePrice" class="money-ko"></div>
-                <div class="form-text small">발코니 확장 비용을 포함한 금액을 입력하세요.</div>
+                <div class="form-text small">계약서의 기본 분양가에 발코니 확장 비용을 포함하고 추가 옵션은 제외하세요.</div>
             </div>
             <div class="row gy-3">
                 <div class="col-12 col-sm-6">
-                    <label class="form-label" for="kids">자녀 수</label>
+                    <label class="form-label" for="kids">정산 시점 자녀 수</label>
                     <select class="form-select" id="kids">
                         <option value="0">0명</option>
                         <option value="1">1명</option>
@@ -89,34 +110,35 @@
         </div>
 
         <div class="step-section">
-            <span class="step-badge">STEP 2</span>
+            <span class="step-badge">02 &nbsp; 대출 조건</span>
             <label class="form-label" for="loanAmount">대출 금액 (LTV 선택)</label>
             <div class="input-group mb-2">
-                <input type="text" class="form-control text-end fw-bold" id="loanAmount" placeholder="금액 자동 입력" onkeyup="inputNumberFormat(this)" required inputmode="numeric">
+                <input type="text" class="form-control text-end fw-bold" id="loanAmount" placeholder="금액 입력 또는 비율 선택" inputmode="numeric">
                 <span class="input-group-text">만원</span>
             </div>
             <div id="text-loanAmount" class="money-ko mb-2"></div>
             <div class="btn-group w-100 mb-3" role="group">
-                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="70" aria-pressed="false" onclick="setLTV(70)">70%</button>
-                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="60" aria-pressed="false" onclick="setLTV(60)">60%</button>
-                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="50" aria-pressed="false" onclick="setLTV(50)">50%</button>
-                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="40" aria-pressed="false" onclick="setLTV(40)">40%</button>
-                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="30" aria-pressed="false" onclick="setLTV(30)">30%</button>
+                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="70" aria-pressed="false">70%</button>
+                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="60" aria-pressed="false">60%</button>
+                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="50" aria-pressed="false">50%</button>
+                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="40" aria-pressed="false">40%</button>
+                <button type="button" class="btn btn-outline-custom btn-sm" data-ltv="30" aria-pressed="false">30%</button>
             </div>
+            <p class="calc-note mb-2">공식 신청 비율은 30~70% 사이 10%p 단위입니다. 직접 입력한 중간 금액은 참고용 모의 계산입니다. <a href="https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030701.jsp">상품 안내</a></p>
             <div class="text-end mb-3">
                 <span class="badge bg-light text-dark border" id="ltvDisplay">LTV: - %</span>
-                <span class="badge bg-danger" id="limitWarning" style="display:none;">한도 4억 초과</span>
+                <span class="badge bg-danger" id="limitWarning" style="display:none;">한도 초과</span>
             </div>
             <div class="row gy-3">
                 <div class="col-12 col-sm-6">
                     <label class="form-label" for="hopeRate">대출 금리</label>
                     <div class="input-group input-group-sm mb-1">
-                        <input type="number" class="form-control" id="hopeRate" value="1.6" step="0.1">
+                        <input type="number" class="form-control" id="hopeRate" value="1.6" step="any">
                         <span class="input-group-text">%</span>
                     </div>
                     <div class="btn-group w-100 btn-group-sm">
-                        <button type="button" class="btn btn-outline-custom" data-rate="1.6" aria-pressed="false" onclick="setRate(1.6)">1.6%</button>
-                        <button type="button" class="btn btn-outline-custom" data-rate="1.3" aria-pressed="false" onclick="setRate(1.3)">1.3%</button>
+                        <button type="button" class="btn btn-outline-custom" data-rate="1.6" aria-pressed="false">1.6%</button>
+                        <button type="button" class="btn btn-outline-custom" data-rate="1.3" aria-pressed="false">1.3%</button>
                     </div>
                     <div class="form-text small">2023.8.30 이전 사전청약 또는 본청약 모집공고 단지는 1.3%</div>
                 </div>
@@ -131,10 +153,10 @@
         </div>
 
         <div class="step-section border-primary border-opacity-25" style="background-color: #f8fffc;">
-            <span class="step-badge bg-primary">STEP 3</span>
+            <span class="step-badge bg-primary">03 &nbsp; 매도 계획</span>
             <div class="mb-3">
                 <label class="form-label" for="endDate">예상 매도 시기</label>
-                <input type="month" class="form-control" id="endDate" onchange="calcDurationAndCAGR()" required>
+                <input type="month" class="form-control" id="endDate" required>
                 <div class="text-end mt-1">
                     <span class="badge bg-secondary" id="durationBadge">기간 미입력</span>
                 </div>
@@ -142,70 +164,48 @@
             <div class="mb-3">
                 <label class="form-label" for="sellPrice">예상 매도 가격</label>
                 <div class="input-group">
-                    <input type="text" class="form-control text-end fw-bold" id="sellPrice" placeholder="예: 60,000" onkeyup="updateCAGR(this)" required inputmode="numeric">
+                    <input type="text" class="form-control text-end fw-bold" id="sellPrice" placeholder="예: 60,000" required inputmode="numeric">
                     <span class="input-group-text">만원</span>
                 </div>
                 <div id="text-sellPrice" class="money-ko"></div>
                 <span id="cagrDisplay" class="cagr-badge"></span>
             </div>
+            <details id="extraBasis" class="extra-basis">
+                <summary>매도가와 정산 기준가가 다른 경우</summary>
+                <label class="form-label mt-2" for="basis">별도 정산 기준가 (선택)</label>
+                <div class="input-group">
+                    <input class="form-control text-end" id="basis" inputmode="numeric" placeholder="비우면 매도가 적용">
+                    <span class="input-group-text">만원</span>
+                </div>
+                <p class="calc-note">은행에서 확인한 기준가나 비교할 가정값을 입력하세요. 정산금에만 적용하며 실제 매도대금은 바뀌지 않습니다. 적용 여부를 자동 판정하지 않습니다.</p>
+            </details>
         </div>
 
         <div class="mb-4 px-2">
-            <label class="form-label text-muted small" for="normalRate"><i class="bi bi-bank"></i> 비교용 일반 주담대 금리</label>
+            <label class="form-label text-muted small" for="normalRate"><i class="bi bi-bank"></i> 비교용 일반 주담대 금리 (선택)</label>
             <div class="input-group input-group-sm">
-                <input type="number" class="form-control" id="normalRate" value="4.5" step="0.1">
+                <input type="number" class="form-control" id="normalRate" value="4.5" step="any">
                 <span class="input-group-text">%</span>
             </div>
+            <p class="calc-note">4.5%는 예시 금리입니다. 비워 두면 모기지 부담만 계산합니다.</p>
         </div>
-
-        <button type="button" class="btn btn-primary w-100 py-3 fw-bold shadow-sm fs-5" onclick="calculate()">
-            결과 분석하기
-        </button>
+        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold fs-5">결과 분석하기</button>
     </form>
-
-    <div id="resultBox" class="result-box mt-4" style="display:none;">
-        <h5 class="fw-bold text-center mb-3"><i class="bi bi-bar-chart-line"></i> 분석 결과</h5>
-        <div id="verdictBox" class="alert text-center fw-bold mb-3 small"></div>
-        <table class="table table-bordered bg-white small align-middle mb-3">
-            <thead class="table-light text-center">
-                <tr><th width="30%">항목</th><th width="35%">신희타</th><th width="35%">일반대출</th></tr>
-            </thead>
-            <tbody>
-                <tr><td class="bg-light text-center">시세차익</td><td colspan="2" class="text-center fw-bold text-primary">+<span id="resGain">0</span>만</td></tr>
-                <tr><td class="bg-light text-center">총 이자</td><td class="text-end text-danger">-<span id="resHopeInt">0</span>만</td><td class="text-end text-danger">-<span id="resNormInt">0</span>만</td></tr>
-                <tr><td class="bg-light text-center fw-bold text-danger">정산금<br><span style="font-size:0.7em;" class="fw-normal">(기금 환수)</span></td><td class="text-end text-danger fw-bold bg-warning bg-opacity-10">-<span id="resShare">0</span>만<br><span style="font-size:0.7em;">(환수율 <span id="resShareRate">0</span>%)</span></td><td class="text-center text-muted">-</td></tr>
-                <tr class="table-group-divider"><td class="bg-dark text-white text-center">최종수익</td><td class="text-end fw-bold text-success"><span id="resHopeProfit">0</span>만</td><td class="text-end fw-bold text-secondary"><span id="resNormProfit">0</span>만</td></tr>
-            </tbody>
-        </table>
-        <div class="card border-0 bg-light mb-3">
-            <div class="card-body p-3">
-                <h6 class="card-title fw-bold small mb-3 text-center"><i class="bi bi-wallet2"></i> 월 예상 납부액 비교</h6>
-                <div class="row g-2">
-                    <div class="col-12 col-sm-6">
-                        <div class="p-2 bg-white rounded border text-center h-100">
-                            <div class="badge bg-success mb-2">신혼희망타운</div>
-                            <div class="small text-muted mb-1">초기 1년 (이자만)</div><div class="fw-bold mb-2 pmt-amount"><span id="pmtInterestOnly">0</span>원</div>
-                            <div class="small text-muted mb-1">2년차~ (원리금)</div><div class="fw-bold text-success fs-5 pmt-amount"><span id="pmtFull">0</span>원</div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <div class="p-2 bg-white rounded border text-center h-100">
-                            <div class="badge bg-secondary mb-2">일반 주담대</div>
-                            <div class="small text-muted mb-1">매월 (원리금)</div><div class="fw-bold text-secondary fs-5 mt-sm-4 pmt-amount"><span id="normPmtFull">0</span>원</div>
-                            <div id="diffPmtNote" class="mt-2 text-danger" style="font-size: 0.7rem;"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section id="resultBox" hidden tabindex="-1" aria-label="분석 결과">
+        <div id="caseInfo"></div>
+        <div class="segment" aria-label="분석 유형" role="group">
+            <button type="button" data-view="compare">두 대출 비교</button>
+            <button type="button" data-view="ltv">대출 비율별 부담</button>
         </div>
-        
-        <div class="mt-4 d-flex flex-wrap justify-content-center gap-2">
-            <a href="table.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-table"></i> 정산표 전체보기</a>
-            <a href="guide.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-book"></i> 상세 가이드</a>
-            <a href="breakeven.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-graph-up-arrow"></i> 손익분기점 표</a>
+        <div id="report"></div>
+        <div class="result-links">
+            <button type="button" id="share">입력값 포함 링크 복사</button>
+            <a href="#calcForm">조건 수정 ↑</a>
         </div>
-    </div>
-
+        <p role="status" class="calc-note" id="copyStatus"></p>
+        <input hidden readonly aria-label="계산 결과 공유 주소" id="copyLink" class="form-control">
+        <p class="calc-note">공유 링크에는 금액, 자녀 수, 날짜 등 입력 조건이 포함됩니다. 전달할 사람을 확인하세요.</p>
+    </section>
     <p class="small text-muted text-center mt-4 mb-0">계산 결과는 입력값과 <a href="about.html#basis">공개된 계산 기준</a>에 따른 모의 계산이며, 실제 대출 조건과 정산금은 수탁은행에서 확인하세요.</p>
 </div>
 
@@ -216,7 +216,7 @@
         <p>이 계산기는 같은 금액을 수익공유형 모기지로 빌렸을 때와 일반 주택담보대출로 빌렸을 때를 나란히 놓고, 매도 시점까지의 결과를 한 화면에 보여 줍니다.</p>
         <div class="row g-3 mb-3">
             <div class="col-md-4"><div class="feature-box"><i class="bi bi-percent"></i><strong>정산금과 정산 비율</strong><span>LTV·자녀 수·보유 기간에 따른 비율을 정산표 그대로 적용하고, 4억 한도에 걸리면 보간까지 계산합니다.</span></div></div>
-            <div class="col-md-4"><div class="feature-box"><i class="bi bi-cash-stack"></i><strong>보유 기간 이자 비교</strong><span>1년 거치 후 원리금균등분할상환으로 매도할 때까지 실제로 내는 이자를 두 대출 모두 계산합니다.</span></div></div>
+            <div class="col-md-4"><div class="feature-box"><i class="bi bi-cash-stack"></i><strong>보유 기간 이자 비교</strong><span>모기지는 1년 거치, 일반 주담대는 거치 없이 30년 상환으로 가정해 매도 시점까지의 이자를 비교합니다.</span></div></div>
             <div class="col-md-4"><div class="feature-box"><i class="bi bi-calendar-check"></i><strong>월 납부액</strong><span>거치 기간의 이자만 내는 금액과 2년차부터의 원리금을 일반 주담대 상환액과 비교합니다.</span></div></div>
         </div>
 
@@ -231,7 +231,7 @@
         <ul>
             <li>LTV 버튼(30~70%)을 누르면 대출 금액이 자동으로 들어갑니다. 4억 원을 넘으면 4억 원으로 맞춰집니다.</li>
             <li>금리는 기본 1.6%이며, 2023년 8월 30일 이전에 사전청약 또는 본청약 모집공고를 한 단지라면 1.3%를 고르세요.</li>
-            <li>만기 20년과 30년은 월 상환액만 바꾸고 정산 비율에는 영향을 주지 않습니다(<a href="term-20-vs-30.html">비교 글</a>).</li>
+            <li>만기 20년과 30년은 월 상환액과 총이자를 바꾸지만 정산 비율에는 영향을 주지 않습니다(<a href="term-20-vs-30.html">비교 글</a>).</li>
         </ul>
         <h3>STEP 3. 예상 매도 시기·가격, 비교 금리</h3>
         <ul>
@@ -239,9 +239,10 @@
             <li>거주의무기간과 전매제한 기간이 끝난 뒤로 매도 시기를 잡아야 현실적입니다.</li>
             <li>비교용 일반 주담대 금리는 결과를 가장 크게 흔드는 값입니다. 실제로 받을 수 있는 금리를 넣고 ±1%p로 한 번씩 더 계산해 보세요(<a href="compare-rate.html">비교 금리 고르는 법</a>).</li>
         </ul>
-        <p>계산을 마치면 주소창에 입력값이 담긴 링크가 남으니, 복사해서 배우자나 가족에게 같은 결과를 보여 줄 수 있습니다. 주소 형식과 계산기가 쓰는 식은 <a href="about.html#formula">계산식 공개</a>에 모두 적어 두었습니다.</p>
+        <p>결과에서 ‘입력값 포함 링크 복사’를 누르면 같은 조건을 공유할 수 있습니다. 주소 형식과 계산기가 쓰는 식은 <a href="about.html#formula">계산식 공개</a>에 모두 적어 두었습니다.</p>
 
         <h2 id="example">계산 예시</h2>
+        <a class="case-jump" href="?case=home">이 조건으로 손익분기점 보기 →</a>
         <p>분양가 4억 5,000만 원 단지에 LTV 60%(대출 2억 7,000만 원), 연 1.6%·30년 만기로 입주해 자녀 1명과 10년을 살고 6억 원에 판다고 해 보겠습니다(연평균 상승률 약 2.9%). 비교용 일반 주담대 금리는 4.5%입니다.</p>
         <div class="table-responsive">
         <table class="table table-bordered table-sm text-center align-middle small">
@@ -259,16 +260,16 @@
 
         <h2 id="caution">결과를 볼 때 주의할 점</h2>
         <ul>
-            <li>취득세·양도소득세 등 세금, 중개수수료, 감정평가 비용은 넣지 않았습니다. 두 대출에 똑같이 드는 비용이라 비교 결과에는 영향이 없지만, 실제로 손에 쥐는 금액은 더 적습니다.</li>
+            <li>취득세·양도소득세 등 세금, 중개수수료, 감정평가 비용은 넣지 않았습니다. 실제 비용은 상품과 거래 조건에 따라 달라집니다. <a href="https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030703.jsp?kind=1192&amp;keywordBtn=21">기금 정산 FAQ</a>는 양도소득세 납부내역을 제출한 경우 세후 이익을 기준으로 정산한다고 안내합니다.</li>
             <li>이 대출은 대출 후 3년이 지나야 전액 조기상환할 수 있습니다(주택법령상 매각해야 하는 경우 제외). 3년 이내 매도 결과는 참고용으로만 보세요.</li>
-            <li>매도할 때 신고한 가격이 감정가보다 10% 이상 낮으면 감정가를 기준으로 정산합니다. 계산기는 입력한 매도가를 그대로 씁니다.</li>
+            <li>매도할 때 실제 매도가와 은행이 적용하는 정산 기준가가 다를 수 있습니다. 은행에서 별도 기준가를 확인했다면 매도 계획에 입력하세요.</li>
             <li>금리와 정산 기준은 단지별 입주자모집공고와 대출 약정에 따라 다를 수 있으니, 최종 결정 전에는 반드시 공고문과 수탁은행 안내를 확인하세요.</li>
         </ul>
 
         <h2 id="read">더 읽어 볼 글</h2>
         <div class="row g-3 mb-2">
             <div class="col-md-6"><a href="breakeven.html" class="article-card"><span class="article-tag">분석</span><strong>손익분기점: 집값이 연 몇 % 오르면 일반대출이 나을까</strong><span>보유 기간·자녀 수별 기준 상승률을 표로 정리했습니다.</span></a></div>
-            <div class="col-md-6"><a href="ltv-strategy.html" class="article-card"><span class="article-tag">분석</span><strong>LTV 30~70%, 얼마나 빌릴까</strong><span>10%p 더 빌리는 값은 시세차익의 5%입니다.</span></a></div>
+            <div class="col-md-6"><a href="ltv-strategy.html" class="article-card"><span class="article-tag">분석</span><strong>LTV 30~70%, 얼마나 빌릴까</strong><span>자기자금과 월 상환액 비교입니다.</span></a></div>
             <div class="col-md-6"><a href="settlement-examples.html" class="article-card"><span class="article-tag">기초</span><strong>정산금 계산 예시 7가지</strong><span>10년차 인하, 4억 한도, 최저 비율, 출산, 하락, 감정가까지.</span></a></div>
             <div class="col-md-6"><a href="guide.html" class="article-card"><span class="article-tag">가이드</span><strong>신혼희망타운 모기지 완벽 가이드</strong><span>상품 구조부터 신청 절차까지 처음부터 정리했습니다.</span></a></div>
         </div>
@@ -321,6 +322,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="finance.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
